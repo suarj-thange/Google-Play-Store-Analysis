@@ -13,6 +13,9 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy.cluster.hierarchy import linkage, leaves_list
 
+DASHBOARD_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = DASHBOARD_DIR.parent
+
 
 import streamlit.components.v1 as components
 
@@ -638,147 +641,47 @@ st.divider()
 # 5. TASK 2 - HIERARCHICAL SUNBURST (6 PM TO 8 PM IST)
 # ------------------------------------------------------------
 
-st.header("Task 2 – Hierarchical Sunburst Chart")
-st.caption("Available daily from 6:00 PM to 8:00 PM IST")
+
+st.divider()
+
+st.header("Task 2: Interactive Hierarchical Sunburst")
+
+st.caption(
+    "Interactive Category-wise App Analysis | "
+    "Hierarchical Distribution | App Performance Insights | "
+    "Daily Available From 6:00 PM to 8:00 PM IST"
+)
 
 if task_available(18, 20):
+
     st.success("Task 2 Visualization is currently available!")
-    try:
-        task2 = load_task2_data()
-        required = [
-            "Country", "Category", "App Type", "Rating Band",
-            "Rating", "Estimated Installs", "Review Count"
-        ]
-        missing = [c for c in required if c not in task2.columns]
-        if missing:
-            st.error(f"Task 2 CSV is missing required columns: {missing}")
-        else:
-            task2["Estimated Installs"] = pd.to_numeric(
-                task2["Estimated Installs"], errors="coerce"
-            )
-            task2["Review Count"] = pd.to_numeric(
-                task2["Review Count"], errors="coerce"
-            )
-            task2["Rating"] = pd.to_numeric(task2["Rating"], errors="coerce")
-            task2 = task2.dropna(subset=required).copy()
 
-            # Apply the requested display translation when the category exists.
-            task2["Category"] = task2["Category"].replace({
-                "PRODUCTIVITY": "Productividad",
-                "BUSINESS": "வணிகம்",
-                "TRAVEL_AND_LOCAL": "Voyages et infos locales"
-            })
+    st.info(
+        "This visualization presents the hierarchical "
+        "distribution of Google Play Store applications "
+        "using an interactive Sunburst chart."
+    )
 
-            hierarchy = ["Country", "Category", "App Type", "Rating Band"]
-            nodes = []
-            root_id = "ALL_COUNTRY_APPS"
+    html_path = DASHBOARD_DIR / "Task2_Interactive_Sunburst.html"
 
-            def add_node(node_id, label, parent, group):
-                installs = group["Estimated Installs"].sum()
-                reviews = group["Review Count"].sum()
-                rating = (
-                    np.average(group["Rating"], weights=group["Review Count"])
-                    if reviews > 0 else np.nan
-                )
-                nodes.append({
-                    "id": node_id,
-                    "label": str(label),
-                    "parent": parent,
-                    "installs": installs,
-                    "reviews": reviews,
-                    "rating": rating
-                })
+    if html_path.exists():
 
-            total_reviews = task2["Review Count"].sum()
-            root_rating = (
-                np.average(task2["Rating"], weights=task2["Review Count"])
-                if total_reviews > 0 else np.nan
-            )
-            nodes.append({
-                "id": root_id,
-                "label": "All Apps",
-                "parent": "",
-                "installs": task2["Estimated Installs"].sum(),
-                "reviews": total_reviews,
-                "rating": root_rating
-            })
+        html_content = html_path.read_text(encoding="utf-8")
 
-            for depth in range(1, len(hierarchy) + 1):
-                levels = hierarchy[:depth]
-                for keys, group in task2.groupby(levels, observed=True, dropna=True):
-                    if not isinstance(keys, tuple):
-                        keys = (keys,)
-                    node_id = "|".join(map(str, keys))
-                    parent_id = root_id if depth == 1 else "|".join(map(str, keys[:-1]))
-                    add_node(node_id, keys[-1], parent_id, group)
+        components.html(
+            html_content,
+            height=850,
+            scrolling=True
+        )
 
-            nodes_df = pd.DataFrame(nodes)
-            parent_totals = nodes_df.set_index("id")["installs"].to_dict()
-            nodes_df["parent_installs"] = nodes_df["parent"].map(parent_totals)
-            nodes_df["contribution"] = np.where(
-                nodes_df["parent_installs"] > 0,
-                nodes_df["installs"] / nodes_df["parent_installs"] * 100,
-                100
-            )
-            custom = np.column_stack([
-                nodes_df["rating"].fillna(0),
-                nodes_df["reviews"],
-                nodes_df["contribution"],
-                nodes_df["installs"] > 1_000_000
-            ])
-            border_colors = [
-                "#FFD700" if value > 1_000_000 else "white"
-                for value in nodes_df["installs"]
-            ]
+    else:
+        st.error(
+            f"Task 2 HTML visualization file not found: {html_path}"
+        )
 
-            sunburst = go.Figure(go.Sunburst(
-                ids=nodes_df["id"],
-                labels=nodes_df["label"],
-                parents=nodes_df["parent"],
-                values=nodes_df["installs"],
-                branchvalues="total",
-                maxdepth=4,
-                marker=dict(
-                    colors=nodes_df["rating"],
-                    colorscale="RdYlGn",
-                    cmin=4,
-                    cmax=5,
-                    colorbar=dict(title="Weighted Average Rating"),
-                    line=dict(color=border_colors, width=2)
-                ),
-                customdata=custom,
-                hovertemplate=(
-                    "<b>%{label}</b><br>"
-                    "Estimated Minimum Installs: %{value:,.0f}<br>"
-                    "Weighted Average Rating: %{customdata[0]:.2f}<br>"
-                    "Review Count: %{customdata[1]:,.0f}<br>"
-                    "Contribution to Parent: %{customdata[2]:.2f}%<br>"
-                    "Above 1 Million Installs: %{customdata[3]}"
-                    "<extra></extra>"
-                )
-            ))
-            sunburst.update_layout(
-                title="Country → Category → App Type → Rating Band",
-                height=800,
-                template="plotly_white",
-                margin=dict(t=70, l=10, r=10, b=10)
-            )
-            st.plotly_chart(sunburst, use_container_width=True)
-            st.caption(
-                "Install values are estimated minimum country-level installs. "
-                "App-size eligibility uses matched historical size data."
-            )
-            st.write(
-                f"Eligible country-app records: **{len(task2):,}** | "
-                f"Countries: **{task2['Country'].nunique()}** | "
-                f"Categories: **{task2['Category'].nunique()}**"
-            )
-    except Exception as e:
-        st.error(f"Task 2 could not be loaded: {e}")
 else:
     show_time_message("6:00 PM", "8:00 PM")
 
-st.divider()
 
 # ------------------------------------------------------------
 # 6. TASK 3 - INTERACTIVE RADAR CHART (1 PM TO 2 PM IST)
@@ -894,22 +797,28 @@ else:
 # Available from 5 PM to 7 PM IST
 # ==========================================
 
+
 st.divider()
+
 st.header("Task 5: Interactive Hexbin Density Chart")
+
 st.caption(
-    "App Size vs Rating | Colour intensity represents "
-    "average installs | Daily Available from 5:00 PM to 7:00 PM IST"
+    "Application Density Analysis | Distribution Patterns | "
+    "Interactive Data Visualization | "
+    "Daily Available From 5:00 PM to 7:00 PM IST"
 )
 
 if task_available(17, 19):
 
     st.success("Task 5 Visualization is currently available!")
 
-    html_path = (
-        BASE_DIR /
-        "Dashboard" /
-        "Task_5_Hexbin_Density_Chart.html"
+    st.info(
+        "This visualization uses a Hexbin Density Chart "
+        "to explore the distribution and density patterns "
+        "within the Google Play Store dataset."
     )
+
+    html_path = DASHBOARD_DIR / "Task_5_Hexbin_Density_Chart.html"
 
     if html_path.exists():
 
