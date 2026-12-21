@@ -687,71 +687,47 @@ else:
 # 6. TASK 3 - INTERACTIVE RADAR CHART (1 PM TO 2 PM IST)
 # ------------------------------------------------------------
 
-st.header("Task 3 – Interactive Radar Chart")
-st.caption("Available daily from 1:00 PM to 2:00 PM IST")
+
+st.divider()
+
+st.header("Task 3: Interactive Radar Chart")
+
+st.caption(
+    "Category-wise App Performance Analysis | "
+    "Multi-dimensional Comparison | App Insights | "
+    "Daily Available From 1:00 PM to 2:00 PM IST"
+)
 
 if task_available(13, 14):
+
     st.success("Task 3 Visualization is currently available!")
-    try:
-        comparison, radar_metrics_list = prepare_task3_data()
-        category_options = ["Overall"] + sorted(
-            comparison.loc[
-                comparison["Category"] != "Overall", "Category"
-            ].dropna().unique().tolist()
-        )
-        selected_category = st.selectbox(
-            "Select app category", category_options,
-            key="task3_category"
-        )
-        selected = comparison[
-            comparison["Category"] == selected_category
-        ]
 
-        radar_labels = [
-            "Average Installs", "Weighted Rating", "Total Reviews",
-            "Average Size", "Revenue", "Engagement Rate"
-        ]
-        normalized_columns = [m + "_Normalized" for m in radar_metrics_list]
-        radar = go.Figure()
+    st.info(
+        "This visualization presents an interactive "
+        "Radar Chart to compare Google Play Store "
+        "application categories across multiple performance metrics."
+    )
 
-        for app_type in ["Free", "Paid"]:
-            row = selected[selected["Type"] == app_type]
-            if not row.empty:
-                values = row[normalized_columns].iloc[0].fillna(0).tolist()
-                radar.add_trace(go.Scatterpolar(
-                    r=values + [values[0]],
-                    theta=radar_labels + [radar_labels[0]],
-                    fill="toself",
-                    name=app_type
-                ))
+    html_path = DASHBOARD_DIR / "task3_Inetractive_Radar_Chart.html"
 
-        if len(selected) == 2:
-            scores = selected.set_index("Type")["Composite Score"]
-            better_type = scores.idxmax()
-            radar_title = (
-                f"{selected_category}: {better_type} Apps Perform Better "
-                f"({scores[better_type]:.2f})"
-            )
-        else:
-            radar_title = f"{selected_category} App Performance Comparison"
+    if html_path.exists():
 
-        radar.update_layout(
-            title=radar_title,
-            polar=dict(radialaxis=dict(visible=True, range=[0, 100])),
-            showlegend=True,
-            template="plotly_white",
-            height=650
+        html_content = html_path.read_text(encoding="utf-8")
+
+        components.html(
+            html_content,
+            height=850,
+            scrolling=True
         )
-        st.plotly_chart(radar, use_container_width=True)
-        st.subheader("Composite Performance Scores")
-        st.dataframe(
-            selected[["Category", "Type", "Composite Score"]],
-            use_container_width=True
+
+    else:
+        st.error(
+            f"Task 3 HTML visualization file not found: {html_path}"
         )
-    except Exception as e:
-        st.error(f"Task 3 could not be loaded: {e}")
+
 else:
     show_time_message("1:00 PM", "2:00 PM")
+
 
 # ------------------------------------------------------------
 # 7. FOOTER
