@@ -282,28 +282,48 @@ def load_task2_data():
 
 
 # ------------------------------------------------------------
-# 3. DASHBOARD HEADER
+# 3. DASHBOARD HEADER   
 # ------------------------------------------------------------
 
-st.title("📊 Google Play Store Analytics Dashboard")
-st.markdown("Internship Project | Elevance Skills")
 st.markdown(
-    "Explore app performance through clustered heatmaps, "
-    "hierarchical sunbursts, radar charts, calendar heatmaps, "
-    "interactive hexbin density analysis and Interactive Steamgraph"
+    "<h1 style='text-align: center;'>📱 Google Play Store Visual Analytics & App Performance Studio</h1>",
+    unsafe_allow_html=True,
 )
 
 st.markdown(
-    "Google Play Store Analytics Internship Dashboard | "
-    "All availability windows use Asia/Kolkata (IST). "
-    "If the dashboard remains open across a time boundary, refresh the page "
-    "to update which visualization is visible."
+    """
+    <div style="text-align: center;">
+        Internship Project | Elevance Skills | By Suraj Thange
+    </div>
+    """,
+    unsafe_allow_html=True,
 )
 
-# ------------------------------------------------------------
-# 4. TASK 1 - CLUSTERED HEATMAP (3 PM TO 5 PM IST)
-# ------------------------------------------------------------
+st.divider()
+st.markdown(
+    """
+    <div style="text-align: center;">
+    Explore app performance through clustered heatmaps, 
+    hierarchical sunbursts, radar charts, calendar heatmaps, 
+    interactive hexbin density analysis and Interactive Steamgraph
+    </div>
+        """,
+        unsafe_allow_html=True,
+)
 
+st.markdown(
+    """
+    <div style="text-align: center;">
+        Google Play Store Analytics Internship Dashboard | 
+        All availability windows use Asia/Kolkata (IST). 
+        If the dashboard remains open across a time boundary, refresh the page 
+        to update which visualization is visible.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.divider()
 
 
 # ------------------------------------------------------------
@@ -311,7 +331,7 @@ st.markdown(
 # ------------------------------------------------------------
 
 st.header("Task 1 – Clustered Heatmap")
-st.caption("Available daily from 3:00 PM to 5:00 PM IST")
+st.markdown("Top 10 App Categories Performance Analysis | Normalized Multi-Metric Clustering | App Insights | Available daily from 3:00 PM to 5:00 PM IST")
 
 if task_available(15, 17):
 
@@ -633,7 +653,6 @@ else:
     show_time_message("3:00 PM", "5:00 PM")
 
 
-st.divider()
 
 
 
@@ -642,11 +661,14 @@ st.divider()
 # ------------------------------------------------------------
 
 
-st.divider()
+st.markdown(
+    "<hr style='border: 1.5px solid #1E1E1E; margin: 1.2rem 0;'>",
+    unsafe_allow_html=True,
+)
 
 st.header("Task 2: Interactive Hierarchical Sunburst")
 
-st.caption(
+st.markdown(
     "Interactive Category-wise App Analysis | "
     "Hierarchical Distribution | App Performance Insights | "
     "Daily Available From 6:00 PM to 8:00 PM IST"
@@ -688,11 +710,14 @@ else:
 # ------------------------------------------------------------
 
 
-st.divider()
+st.markdown(
+    "<hr style='border: 1.5px solid #1E1E1E; margin: 1.2rem 0;'>",
+    unsafe_allow_html=True,
+)
 
 st.header("Task 3: Interactive Radar Chart")
 
-st.caption(
+st.markdown(
     "Category-wise App Performance Analysis | "
     "Multi-dimensional Comparison | App Insights | "
     "Daily Available From 1:00 PM to 2:00 PM IST"
@@ -738,9 +763,12 @@ else:
 # TASK 4: CALENDAR HEATMAP
 # Available from 6 PM to 9 PM IST
 # ==========================================
-
+st.markdown(
+    "<hr style='border: 1.5px solid #1E1E1E; margin: 1.2rem 0;'>",
+    unsafe_allow_html=True,
+)
 st.header("Task 4: Calendar Heatmap")
-st.caption("Available daily from 6:00 PM to 9:00 PM IST")
+st.markdown("Monthly App Update Activity | Temporal Category Patterns | App Insights | Available daily from 6:00 PM to 9:00 PM IST")
 
 india_time = datetime.now(ZoneInfo("Asia/Kolkata"))
 
@@ -774,11 +802,14 @@ else:
 # ==========================================
 
 
-st.divider()
+st.markdown(
+    "<hr style='border: 1.5px solid #1E1E1E; margin: 1.2rem 0;'>",
+    unsafe_allow_html=True,
+)
 
 st.header("Task 5: Interactive Hexbin Density Chart")
 
-st.caption(
+st.markdown(
     "Application Density Analysis | Distribution Patterns | "
     "Interactive Data Visualization | "
     "Daily Available From 5:00 PM to 7:00 PM IST"
@@ -820,11 +851,14 @@ else:
 # Available from 4 PM to 6 PM IST
 # ==========================================
 
-st.divider()
+st.markdown(
+    "<hr style='border: 1.5px solid #1E1E1E; margin: 1.2rem 0;'>",
+    unsafe_allow_html=True,
+)
 
 st.header("Task 6: Interactive Streamgraph")
 
-st.caption(
+st.markdown(
     "Monthly App Update Activity | Category-wise Trends | "
     "Cumulative Activity | Growth Analysis | Daily Available From 4:00 PM to 6:00 PM IST "
 )
@@ -861,3 +895,8 @@ if task_available(16, 18):
 
 else:
     show_time_message("4:00 PM", "6:00 PM")
+    
+st.markdown(
+    "<hr style='border: 1.5px solid #1E1E1E; margin: 1.2rem 0;'>",
+    unsafe_allow_html=True,
+)
