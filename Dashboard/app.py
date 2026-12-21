@@ -29,7 +29,7 @@ st.set_page_config(
     layout="wide"
 )
 
-BASE_DIR = Path(r"C:\Google Play Store Internship")
+BASE_DIR = DASHBOARD_DIR.parent
 DATASET_DIR = BASE_DIR / "Dataset"
 
 PLAY_STORE_FILE = DATASET_DIR / "Play Store Data.csv"
