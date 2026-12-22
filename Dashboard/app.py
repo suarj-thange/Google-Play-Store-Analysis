@@ -333,8 +333,8 @@ st.divider()
 st.header("Task 1 – Clustered Heatmap")
 st.markdown("Top 10 App Categories Performance Analysis | Normalized Multi-Metric Clustering | App Insights | Available daily from 3:00 PM to 5:00 PM IST")
 
-if task_available(15, 17):
-
+if task_available(15, 19):
+    st.success("Task 1 Visualization is currently available!")
     try:
         # Load prepared category-level metrics
         category_metrics = prepare_task1_data()
